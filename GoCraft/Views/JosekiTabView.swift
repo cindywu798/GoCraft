@@ -227,7 +227,7 @@ public struct JosekiTabView: View {
             let expected = selectedPattern.steps[currentStepIndex]
             Text(progress.lang.t(
                 "Move \(currentStepIndex + 1): Play \(expected.color.name(.en))'s next stone from memory.",
-                "第 \(currentStepIndex + 1) 手：请凭记忆落下\(expected.color.name(.zh))的下一手。"
+                "第 \(currentStepIndex + 1) 手：请凭记忆落下\(expected.color.name(.zhHans))的下一手。"
             ))
             .font(.subheadline.weight(.medium))
             .foregroundColor(GoTheme.sumiInk)
