@@ -1,0 +1,519 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B10000000000000000000002 /* GoCraftApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* GoCraftApp.swift */; };
+		B10000000000000000000003 /* LocalizationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* LocalizationModels.swift */; };
+		B10000000000000000000004 /* GoModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* GoModels.swift */; };
+		B10000000000000000000005 /* GoBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* GoBoard.swift */; };
+		B10000000000000000000006 /* GoAI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* GoAI.swift */; };
+		B10000000000000000000007 /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007 /* ProgressStore.swift */; };
+		B10000000000000000000008 /* CurriculumModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000008 /* CurriculumModels.swift */; };
+		B10000000000000000000009 /* LessonCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000009 /* LessonCatalog.swift */; };
+		B1000000000000000000000A /* PuzzleCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000A /* PuzzleCatalog.swift */; };
+		B1000000000000000000000B /* JosekiCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000B /* JosekiCatalog.swift */; };
+		B1000000000000000000000C /* GlossaryCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C /* GlossaryCatalog.swift */; };
+		B1000000000000000000000D /* SoundEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D /* SoundEngine.swift */; };
+		B1000000000000000000000E /* HapticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000E /* HapticsManager.swift */; };
+		B1000000000000000000000F /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000F /* Theme.swift */; };
+		B10000000000000000000010 /* GoBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000010 /* GoBoardView.swift */; };
+		B10000000000000000000011 /* LessonSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* LessonSessionView.swift */; };
+		B10000000000000000000012 /* LearnTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000012 /* LearnTabView.swift */; };
+		B10000000000000000000013 /* TsumegoTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000013 /* TsumegoTabView.swift */; };
+		B10000000000000000000014 /* JosekiTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000014 /* JosekiTabView.swift */; };
+		B10000000000000000000015 /* PlayAITabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000015 /* PlayAITabView.swift */; };
+		B10000000000000000000016 /* ProgressTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000016 /* ProgressTabView.swift */; };
+		B10000000000000000000017 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000017 /* ContentView.swift */; };
+		B10000000000000000000018 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000018 /* Assets.xcassets */; };
+		B1000000000000000000001A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001A /* PrivacyInfo.xcprivacy */; };
+		B1000000000000000000001E /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* InfoPlist.strings */; };
+		B1000000000000000000001C /* GoEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001C /* GoEngineTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F10000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D10000000000000000000002;
+			remoteInfo = GoCraft;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A10000000000000000000001 /* GoCraft.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GoCraft.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000002 /* GoCraftApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoCraftApp.swift; sourceTree = "<group>"; };
+		A10000000000000000000003 /* LocalizationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationModels.swift; sourceTree = "<group>"; };
+		A10000000000000000000004 /* GoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoModels.swift; sourceTree = "<group>"; };
+		A10000000000000000000005 /* GoBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoBoard.swift; sourceTree = "<group>"; };
+		A10000000000000000000006 /* GoAI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoAI.swift; sourceTree = "<group>"; };
+		A10000000000000000000007 /* ProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressStore.swift; sourceTree = "<group>"; };
+		A10000000000000000000008 /* CurriculumModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurriculumModels.swift; sourceTree = "<group>"; };
+		A10000000000000000000009 /* LessonCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonCatalog.swift; sourceTree = "<group>"; };
+		A1000000000000000000000A /* PuzzleCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleCatalog.swift; sourceTree = "<group>"; };
+		A1000000000000000000000B /* JosekiCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JosekiCatalog.swift; sourceTree = "<group>"; };
+		A1000000000000000000000C /* GlossaryCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlossaryCatalog.swift; sourceTree = "<group>"; };
+		A1000000000000000000000D /* SoundEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundEngine.swift; sourceTree = "<group>"; };
+		A1000000000000000000000E /* HapticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsManager.swift; sourceTree = "<group>"; };
+		A1000000000000000000000F /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A10000000000000000000010 /* GoBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoBoardView.swift; sourceTree = "<group>"; };
+		A10000000000000000000011 /* LessonSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonSessionView.swift; sourceTree = "<group>"; };
+		A10000000000000000000012 /* LearnTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnTabView.swift; sourceTree = "<group>"; };
+		A10000000000000000000013 /* TsumegoTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TsumegoTabView.swift; sourceTree = "<group>"; };
+		A10000000000000000000014 /* JosekiTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JosekiTabView.swift; sourceTree = "<group>"; };
+		A10000000000000000000015 /* PlayAITabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayAITabView.swift; sourceTree = "<group>"; };
+		A10000000000000000000016 /* ProgressTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressTabView.swift; sourceTree = "<group>"; };
+		A10000000000000000000017 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A10000000000000000000018 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A10000000000000000000019 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A1000000000000000000001A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A1000000000000000000001B /* GoCraftTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GoCraftTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1000000000000000000001C /* GoEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoEngineTests.swift; sourceTree = "<group>"; };
+		A1000000000000000000001F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A10000000000000000000020 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D10000000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D20000000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C10000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				C10000000000000000000002 /* GoCraft */,
+				C10000000000000000000009 /* GoCraftTests */,
+				C10000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C10000000000000000000002 /* GoCraft */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000002 /* GoCraftApp.swift */,
+				C10000000000000000000004 /* Models */,
+				C10000000000000000000005 /* Engine */,
+				C10000000000000000000006 /* Curriculum */,
+				C10000000000000000000007 /* Audio */,
+				C10000000000000000000008 /* Views */,
+				A10000000000000000000018 /* Assets.xcassets */,
+				A10000000000000000000019 /* Info.plist */,
+				C20000000000000000000001 /* InfoPlist.strings */,
+				A1000000000000000000001A /* PrivacyInfo.xcprivacy */,
+			);
+			path = GoCraft;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000001 /* GoCraft.app */,
+				A1000000000000000000001B /* GoCraftTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000004 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000003 /* LocalizationModels.swift */,
+				A10000000000000000000004 /* GoModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000005 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000005 /* GoBoard.swift */,
+				A10000000000000000000006 /* GoAI.swift */,
+				A10000000000000000000007 /* ProgressStore.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000006 /* Curriculum */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000008 /* CurriculumModels.swift */,
+				A10000000000000000000009 /* LessonCatalog.swift */,
+				A1000000000000000000000A /* PuzzleCatalog.swift */,
+				A1000000000000000000000B /* JosekiCatalog.swift */,
+				A1000000000000000000000C /* GlossaryCatalog.swift */,
+			);
+			path = Curriculum;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000007 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000000D /* SoundEngine.swift */,
+				A1000000000000000000000E /* HapticsManager.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000008 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000000F /* Theme.swift */,
+				A10000000000000000000010 /* GoBoardView.swift */,
+				A10000000000000000000011 /* LessonSessionView.swift */,
+				A10000000000000000000012 /* LearnTabView.swift */,
+				A10000000000000000000013 /* TsumegoTabView.swift */,
+				A10000000000000000000014 /* JosekiTabView.swift */,
+				A10000000000000000000015 /* PlayAITabView.swift */,
+				A10000000000000000000016 /* ProgressTabView.swift */,
+				A10000000000000000000017 /* ContentView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000009 /* GoCraftTests */ = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000001C /* GoEngineTests.swift */,
+			);
+			path = GoCraftTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXVariantGroup section */
+		C20000000000000000000001 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A1000000000000000000001F /* en */,
+				A10000000000000000000020 /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin PBXNativeTarget section */
+		D10000000000000000000002 /* GoCraft */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E10000000000000000000002 /* Build configuration list for PBXNativeTarget "GoCraft" */;
+			buildPhases = (
+				D10000000000000000000003 /* Sources */,
+				D10000000000000000000004 /* Frameworks */,
+				D10000000000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GoCraft;
+			productName = GoCraft;
+			productReference = A10000000000000000000001 /* GoCraft.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D20000000000000000000002 /* GoCraftTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E20000000000000000000002 /* Build configuration list for PBXNativeTarget "GoCraftTests" */;
+			buildPhases = (
+				D20000000000000000000003 /* Sources */,
+				D20000000000000000000004 /* Frameworks */,
+				D20000000000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F10000000000000000000002 /* PBXTargetDependency */,
+			);
+			name = GoCraftTests;
+			productName = GoCraftTests;
+			productReference = A1000000000000000000001B /* GoCraftTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					D10000000000000000000002 = {
+						CreatedOnToolsVersion = 16.0;
+						DevelopmentTeam = G52H23284U;
+						ProvisioningStyle = Automatic;
+					};
+					D20000000000000000000002 = {
+						CreatedOnToolsVersion = 16.0;
+						DevelopmentTeam = G52H23284U;
+						ProvisioningStyle = Automatic;
+						TestTargetID = D10000000000000000000002;
+					};
+				};
+			};
+			buildConfigurationList = E10000000000000000000001 /* Build configuration list for PBXProject "GoCraft" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				"zh-Hans",
+				Base,
+			);
+			mainGroup = C10000000000000000000001;
+			productRefGroup = C10000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D10000000000000000000002 /* GoCraft */,
+				D20000000000000000000002 /* GoCraftTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D10000000000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000018 /* Assets.xcassets in Resources */,
+				B1000000000000000000001A /* PrivacyInfo.xcprivacy in Resources */,
+				B1000000000000000000001E /* InfoPlist.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D20000000000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D10000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000002 /* GoCraftApp.swift in Sources */,
+				B10000000000000000000003 /* LocalizationModels.swift in Sources */,
+				B10000000000000000000004 /* GoModels.swift in Sources */,
+				B10000000000000000000005 /* GoBoard.swift in Sources */,
+				B10000000000000000000006 /* GoAI.swift in Sources */,
+				B10000000000000000000007 /* ProgressStore.swift in Sources */,
+				B10000000000000000000008 /* CurriculumModels.swift in Sources */,
+				B10000000000000000000009 /* LessonCatalog.swift in Sources */,
+				B1000000000000000000000A /* PuzzleCatalog.swift in Sources */,
+				B1000000000000000000000B /* JosekiCatalog.swift in Sources */,
+				B1000000000000000000000C /* GlossaryCatalog.swift in Sources */,
+				B1000000000000000000000D /* SoundEngine.swift in Sources */,
+				B1000000000000000000000E /* HapticsManager.swift in Sources */,
+				B1000000000000000000000F /* Theme.swift in Sources */,
+				B10000000000000000000010 /* GoBoardView.swift in Sources */,
+				B10000000000000000000011 /* LessonSessionView.swift in Sources */,
+				B10000000000000000000012 /* LearnTabView.swift in Sources */,
+				B10000000000000000000013 /* TsumegoTabView.swift in Sources */,
+				B10000000000000000000014 /* JosekiTabView.swift in Sources */,
+				B10000000000000000000015 /* PlayAITabView.swift in Sources */,
+				B10000000000000000000016 /* ProgressTabView.swift in Sources */,
+				B10000000000000000000017 /* ContentView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D20000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1000000000000000000001C /* GoEngineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F10000000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D10000000000000000000002 /* GoCraft */;
+			targetProxy = F10000000000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		E10000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E10000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E10000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = G52H23284U;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GoCraft/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cindy.GoCraft;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E10000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = G52H23284U;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GoCraft/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cindy.GoCraft;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E20000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = G52H23284U;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cindy.GoCraftTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GoCraft.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GoCraft";
+			};
+			name = Debug;
+		};
+		E20000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = G52H23284U;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cindy.GoCraftTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GoCraft.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GoCraft";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E10000000000000000000001 /* Build configuration list for PBXProject "GoCraft" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E10000000000000000000003 /* Debug */,
+				E10000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E10000000000000000000002 /* Build configuration list for PBXNativeTarget "GoCraft" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E10000000000000000000005 /* Debug */,
+				E10000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E20000000000000000000002 /* Build configuration list for PBXNativeTarget "GoCraftTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E20000000000000000000005 /* Debug */,
+				E20000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D10000000000000000000001 /* Project object */;
+}

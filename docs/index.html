@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoCraft · 围棋工坊 — Bilingual iOS & iPadOS Go Academy</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", sans-serif; background: #F6F2E9; color: #1B1C1F; line-height: 1.65; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 40px 20px 72px; }
+    .hero { background: #FEFDF9; border: 1px solid #E2D9C8; border-radius: 24px; padding: 34px 28px; display: flex; gap: 26px; align-items: center; flex-wrap: wrap; box-shadow: 0 10px 28px rgba(27,28,31,0.06); }
+    .hero img { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 10px 24px rgba(27,28,31,0.18); }
+    .hero-copy { flex: 1; min-width: 260px; }
+    .badge { display: inline-block; background: #FBEAE7; color: #BB382C; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; margin-bottom: 10px; }
+    h1 { font-family: Georgia, "Songti SC", serif; font-size: 32px; margin-bottom: 8px; }
+    .sub { color: #655F57; font-size: 15.5px; margin-bottom: 18px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 11px 18px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 14.5px; }
+    .btn-primary { background: #1B1C1F; color: #FFF; }
+    .btn-red { background: #BB382C; color: #FFF; }
+    .btn-soft { background: #F2ECE0; color: #1B1C1F; border: 1px solid #E2D9C8; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 24px; }
+    .card { background: #FEFDF9; border: 1px solid #E2D9C8; border-radius: 18px; padding: 20px; }
+    .seal { display: inline-flex; width: 34px; height: 34px; border-radius: 8px; background: #BB382C; color: #FFF; align-items: center; justify-content: center; font-family: Georgia, "Songti SC", serif; font-weight: 700; margin-bottom: 10px; }
+    .card h2 { font-family: Georgia, "Songti SC", serif; font-size: 18px; margin-bottom: 6px; }
+    .card p { font-size: 14px; color: #544F48; }
+    footer { text-align: center; margin-top: 40px; font-size: 13px; color: #655F57; }
+    footer a { color: #BB382C; text-decoration: none; font-weight: 600; margin: 0 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <img src="appicon.png" alt="GoCraft App Icon" />
+      <div class="hero-copy">
+        <span class="badge">iPhone &amp; iPad · 简体中文 / English · 100% Offline</span>
+        <h1>GoCraft · 围棋工坊</h1>
+        <p class="sub">
+          专为 iPhone 与 iPad 打造的中英双语围棋启蒙与进阶学院。24 节体系课程、36 道精校死活题、8 套经典定式、9路/13路 AI 手谈对弈与双语围棋词典。<br/>
+          A bilingual Chinese–English Go (Weiqi) learning academy featuring 24 guided lessons, 36 verified Tsumego puzzles, 8 Joseki patterns, 9×9 &amp; 13×13 AI sparring, and a 22-term multilingual Go glossary.
+        </p>
+        <div class="actions">
+          <a class="btn btn-red" href="preview.html">在线试玩 · Try Interactive Preview</a>
+          <a class="btn btn-primary" href="support.html">支持与帮助 · Support</a>
+          <a class="btn btn-soft" href="privacy.html">隐私政策 · Privacy</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="seal">气</div>
+        <h2>24 节体系课程 · 24 Guided Lessons</h2>
+        <p>覆盖 6 大章节、49 步棋盘交互演练：气与提子、双打吃/征子/枷吃/倒扑、打劫、真假眼与两眼活棋、布局好形、先手官子与数子。</p>
+      </div>
+      <div class="card">
+        <div class="seal">活</div>
+        <h2>36 道死活题 · 36 Verified Tsumego</h2>
+        <p>六大题型分类（吃子、做活、杀棋、手筋、对杀、官子）+ 每日一题、两段式提示、自动应对、正解演播与级位段位评定。</p>
+      </div>
+      <div class="card">
+        <div class="seal">弈</div>
+        <h2>人机对弈与名师支招 · Play Go AI</h2>
+        <p>支持 9路与 13路棋盘、4 位不同棋力 AI（18k–2k）、让子对局、实时领地形势热力图、打吃预警、名师支招与中国数子终局。</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>GoCraft · 围棋工坊 (<code>com.cindy.GoCraft</code>) &middot; <a href="preview.html">WebPreview</a> &middot; <a href="support.html">Support</a> &middot; <a href="privacy.html">Privacy Policy</a></p>
+    </footer>
+  </div>
+</body>
+</html>

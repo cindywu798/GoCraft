@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoCraft · 围棋工坊 — Interactive Bilingual Preview</title>
+  <style>
+    :root {
+      --washi: #F6F2E9;
+      --card: #FEFDF9;
+      --soft: #F2ECE0;
+      --line: #E2D9C8;
+      --ink: #1B1C1F;
+      --muted: #655F57;
+      --red: #BB382C;
+      --red-soft: #FBEAE7;
+      --jade: #2C6C55;
+      --jade-soft: #E7F4EE;
+      --gold: #C69546;
+      --gold-soft: #F6EBD4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", sans-serif;
+      background: var(--washi);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .app-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(27,28,31,0.05);
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .seal {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--red); color: #FFF;
+      display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, "Songti SC", serif; font-size: 21px; font-weight: 700;
+      box-shadow: 0 3px 10px rgba(187,56,44,0.28);
+    }
+    .brand h1 { font-family: Georgia, "Songti SC", serif; font-size: 19px; }
+    .brand .sub { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .pill-btn:hover { background: #EAE2D3; }
+    .pill-btn:active { transform: scale(0.97); }
+    .pill-btn.active { background: var(--red); color: #FFF; border-color: var(--red); }
+
+    nav.tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 112px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: #FFF;
+      border-color: var(--ink);
+      box-shadow: 0 6px 16px rgba(27,28,31,0.16);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(290px, 470px) minmax(280px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(27,28,31,0.05);
+    }
+    .board-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    canvas#goban {
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1;
+      border-radius: 14px;
+      border: 2.5px solid #936832;
+      box-shadow: 0 12px 28px rgba(27,28,31,0.18);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .board-meta {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      gap: 8px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .tag-red { background: var(--red-soft); color: var(--red); }
+    .tag-jade { background: var(--jade-soft); color: var(--jade); }
+    .tag-gold { background: var(--gold-soft); color: #8A6118; }
+
+    .panel-title {
+      font-family: Georgia, "Songti SC", serif;
+      font-size: 19px;
+      margin: 6px 0 8px;
+    }
+    .panel-desc {
+      font-size: 14px;
+      color: #3E3A35;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .banner {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .banner.good { background: var(--jade-soft); color: #1E543D; }
+    .banner.bad { background: var(--red-soft); color: #94261D; }
+    .banner.hint { background: var(--gold-soft); color: #6E4B10; }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: #E9E0D0; }
+    .btn-primary { background: var(--ink); color: #FFF; border-color: var(--ink); }
+    .btn-primary:hover { background: #2D2F34; }
+    .btn-jade { background: var(--jade); color: #FFF; border-color: var(--jade); }
+    .btn-jade:hover { background: #225643; }
+    .btn-gold { background: var(--gold); color: #FFF; border-color: var(--gold); }
+
+    .list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+    .item-btn {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .item-btn.active {
+      background: var(--ink);
+      color: #FFF;
+      border-color: var(--ink);
+    }
+    .item-btn .it-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 4px; color: var(--red); }
+    .item-btn.active .it-top { color: #F6D8B0; }
+    .item-btn .it-name { font-size: 13px; font-weight: 700; }
+    .item-btn .it-sub { font-size: 11px; opacity: 0.78; margin-top: 2px; }
+
+    .glossary-wrap { display: none; }
+    .glossary-wrap.visible { display: block; }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .g-card {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px;
+    }
+    .g-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    .g-zh { font-family: Georgia, "Songti SC", serif; font-size: 18px; font-weight: 700; }
+    .g-en { font-size: 13.5px; font-weight: 700; color: var(--jade); margin-bottom: 5px; }
+    .g-desc { font-size: 12.5px; color: #3A3631; line-height: 1.55; }
+    .g-tip { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+
+    .score-bar {
+      width: 100%; max-width: 460px; height: 8px;
+      border-radius: 999px; background: #FFF;
+      border: 1px solid var(--line); overflow: hidden;
+    }
+    .score-bar-fill { height: 100%; background: var(--ink); transition: width 0.25s ease; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <div class="brand">
+      <div class="seal">弈</div>
+      <div>
+        <h1 id="hdrTitle">围棋工坊 · GoCraft</h1>
+        <div class="sub" id="hdrSub">中英双语 iOS 围棋学院 · 交互预览</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="pill-btn" id="themeBtn" onclick="cycleTheme()">本榧古木</button>
+      <button class="pill-btn active" id="langBtn" onclick="toggleLang()">中 / EN</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="learn" onclick="switchTab('learn')" id="tabLearn">学棋 · Learn</button>
+    <button class="tab-btn" data-tab="tsumego" onclick="switchTab('tsumego')" id="tabTsumego">死活题 · Tsumego</button>
+    <button class="tab-btn" data-tab="joseki" onclick="switchTab('joseki')" id="tabJoseki">定式 · Joseki</button>
+    <button class="tab-btn" data-tab="play" onclick="switchTab('play')" id="tabPlay">人机对弈 · Play AI</button>
+    <button class="tab-btn" data-tab="glossary" onclick="switchTab('glossary')" id="tabGlossary">双语词典 · Glossary</button>
+  </nav>
+
+  <div class="workspace" id="boardWorkspace">
+    <div class="card board-wrap">
+      <canvas id="goban" width="920" height="920"></canvas>
+      <div class="score-bar" id="scoreBarWrap" style="display:none"><div class="score-bar-fill" id="scoreBarFill" style="width:50%"></div></div>
+      <div class="board-meta">
+        <span id="turnIndicator">● 黑棋先行</span>
+        <span id="captureIndicator"></span>
+      </div>
+    </div>
+    <div class="card" id="rightPanel"></div>
+  </div>
+
+  <div class="card glossary-wrap" id="glossaryWorkspace">
+    <h2 class="panel-title" id="glTitle">围棋中英日双语术语词典 (22)</h2>
+    <input class="search-input" id="glSearch" oninput="renderGlossary()" placeholder="搜索打吃、征子、Atari、Ko..." />
+    <div class="glossary-grid" id="glGrid"></div>
+  </div>
+</div>
+
+<script>
+const COLS = "ABCDEFGHJKLMNOPQRST";
+let lang = "zh";
+let currentTab = "learn";
+let themeIdx = 0;
+const THEMES = [
+  { id: "kaya", zh: "本榧古木", en: "Golden Kaya", bg: "#DFB870", edge: "#8F652D", grain: "rgba(155,105,40,0.16)" },
+  { id: "bamboo", zh: "雅致青竹", en: "Zen Bamboo", bg: "#E1D2A8", edge: "#8D805B", grain: "rgba(140,126,80,0.14)" },
+  { id: "slate", zh: "水墨石盘", en: "Ink Mist", bg: "#CBC7BB", edge: "#696763", grain: "rgba(105,103,98,0.12)" }
+];
+const t = (zh, en) => (lang === "zh" ? zh : en);
+
+// Synthesized Web Audio Kaya stone clack
+let audioCtx = null;
+function playClack(kind = "stone") {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    if (kind === "success") {
+      [587.33, 659.25, 880].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(f, now + i * 0.08);
+        g.gain.setValueAtTime(0.001, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.14, now + i * 0.08 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.34);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.36);
+      });
+      return;
+    }
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = kind === "error" ? "triangle" : "sine";
+    const freq = kind === "error" ? 155 : (kind === "capture" ? 440 : 320);
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + 0.075);
+    g.gain.setValueAtTime(0.22, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.09);
+  } catch (e) {}
+}
+
+// --- Full Go Rules Engine ---
+class GoEngine {
+  constructor(size = 9, toPlay = "X", komi = 5.5) {
+    this.size = size;
+    this.grid = Array.from({ length: size }, () => Array(size).fill("."));
+    this.toPlay = toPlay;
+    this.ko = null;
+    this.lastMove = null;
+    this.blackCaps = 0;
+    this.whiteCaps = 0;
+    this.passes = 0;
+    this.moveCount = 0;
+    this.komi = komi;
+  }
+  static fromASCII(rows, toPlay = "X", ko = null) {
+    const g = new GoEngine(rows.length, toPlay);
+    for (let r = 0; r < rows.length; r++) {
+      for (let c = 0; c < rows.length; c++) g.grid[r][c] = rows[r][c];
+    }
+    g.ko = ko;
+    return g;
+  }
+  clone() {
+    const c = new GoEngine(this.size, this.toPlay, this.komi);
+    c.grid = this.grid.map(r => r.slice());
+    c.ko = this.ko ? [...this.ko] : null;
+    c.lastMove = this.lastMove ? [...this.lastMove] : null;
+    c.blackCaps = this.blackCaps; c.whiteCaps = this.whiteCaps;
+    c.passes = this.passes; c.moveCount = this.moveCount;
+    return c;
+  }
+  neighbors(r, c) {
+    const res = [];
+    if (r > 0) res.push([r - 1, c]);
+    if (r + 1 < this.size) res.push([r + 1, c]);
+    if (c > 0) res.push([r, c - 1]);
+    if (c + 1 < this.size) res.push([r, c + 1]);
+    return res;
+  }
+  group(r, c) {
+    const col = this.grid[r][c];
+    if (col === ".") return null;
+    const stones = [], libs = new Set(), seen = new Set([`${r},${c}`]), q = [[r, c]];
+    while (q.length) {
+      const [cr, cc] = q.pop();
+      stones.push([cr, cc]);
+      for (const [nr, nc] of this.neighbors(cr, cc)) {
+        const k = `${nr},${nc}`;
+        if (this.grid[nr][nc] === col && !seen.has(k)) { seen.add(k); q.push([nr, nc]); }
+        else if (this.grid[nr][nc] === ".") libs.add(k);
+      }
+    }
+    return { col, stones, libs };
+  }
+  atariSet() {
+    const seen = new Set(), res = new Set();
+    for (let r = 0; r < this.size; r++) for (let c = 0; c < this.size; c++) {
+      const k = `${r},${c}`;
+      if (this.grid[r][c] !== "." && !seen.has(k)) {
+        const g = this.group(r, c);
+        g.stones.forEach(([sr, sc]) => seen.add(`${sr},${sc}`));
+        if (g.libs.size === 1) g.stones.forEach(([sr, sc]) => res.add(`${sr},${sc}`));
+      }
+    }
+    return res;
+  }
+  isTrueEye(r, c, col) {
+    if (this.grid[r][c] !== ".") return false;
+    const nbs = this.neighbors(r, c);
+    if (!nbs.every(([nr, nc]) => this.grid[nr][nc] === col)) return false;
+    const opp = col === "X" ? "O" : "X";
+    let ed = 0;
+    for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < this.size && nc >= 0 && nc < this.size && this.grid[nr][nc] === opp) ed++;
+    }
+    return nbs.length < 4 ? ed === 0 : ed <= 1;
+  }
+  play(r, c, explicitColor = null) {
+    if (r < 0 || r >= this.size || c < 0 || c >= this.size) return { ok: false, err: "oob" };
+    if (this.grid[r][c] !== ".") return { ok: false, err: "occ" };
+    if (this.ko && this.ko[0] === r && this.ko[1] === c) return { ok: false, err: "ko" };
+    const col = explicitColor || this.toPlay;
+    const opp = col === "X" ? "O" : "X";
+    const nb = this.clone();
+    nb.grid[r][c] = col;
+    const cap = [];
+    const capSet = new Set();
+    for (const [nr, nc] of nb.neighbors(r, c)) {
+      if (nb.grid[nr][nc] === opp && !capSet.has(`${nr},${nc}`)) {
+        const eg = nb.group(nr, nc);
+        if (eg.libs.size === 0) eg.stones.forEach(([sr, sc]) => { capSet.add(`${sr},${sc}`); cap.push([sr, sc]); });
+      }
+    }
+    cap.forEach(([cr, cc]) => { nb.grid[cr][cc] = "."; });
+    const own = nb.group(r, c);
+    if (own.libs.size === 0) return { ok: false, err: "suicide" };
+    if (cap.length === 1 && own.stones.length === 1 && own.libs.size === 1) nb.ko = cap[0];
+    else nb.ko = null;
+    if (col === "X") nb.blackCaps += cap.length; else nb.whiteCaps += cap.length;
+    nb.lastMove = [r, c]; nb.passes = 0; nb.moveCount++; nb.toPlay = opp;
+    return { ok: true, cap, next: nb };
+  }
+  pass() {
+    const nb = this.clone();
+    nb.ko = null; nb.lastMove = null; nb.passes++; nb.moveCount++;
+    nb.toPlay = this.toPlay === "X" ? "O" : "X";
+    return nb;
+  }
+  scoreChinese() {
+    let bS = 0, wS = 0, bT = 0, wT = 0;
+    const tMap = {};
+    const seen = new Set();
+    for (let r = 0; r < this.size; r++) for (let c = 0; c < this.size; c++) {
+      if (this.grid[r][c] === "X") bS++;
+      else if (this.grid[r][c] === "O") wS++;
+      else if (!seen.has(`${r},${c}`)) {
+        const reg = [], q = [[r, c]]; seen.add(`${r},${c}`);
+        let tb = false, tw = false;
+        while (q.length) {
+          const [cr, cc] = q.pop(); reg.push([cr, cc]);
+          for (const [nr, nc] of this.neighbors(cr, cc)) {
+            const v = this.grid[nr][nc];
+            if (v === "X") tb = true; else if (v === "O") tw = true;
+            else if (!seen.has(`${nr},${nc}`)) { seen.add(`${nr},${nc}`); q.push([nr, nc]); }
+          }
+        }
+        if (tb && !tw) { bT += reg.length; reg.forEach(([rr, cc]) => tMap[`${rr},${cc}`] = "X"); }
+        else if (tw && !tb) { wT += reg.length; reg.forEach(([rr, cc]) => tMap[`${rr},${cc}`] = "O"); }
+      }
+    }
+    return { bS, wS, bT, wT, bTotal: bS + bT, wTotal: wS + wT + this.komi, tMap };
+  }
+  influenceMap() {
+    const n = this.size, raw = Array.from({ length: n }, () => Array(n).fill(0));
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const v = this.grid[r][c]; if (v === ".") continue;
+      const sign = v === "X" ? 1 : -1;
+      for (let rr = 0; rr < n; rr++) for (let cc = 0; cc < n; cc++) {
+        const d = Math.abs(rr - r) + Math.abs(cc - c);
+        if (d <= 4) raw[rr][cc] += sign * Math.pow(0.52, d);
+      }
+    }
+    const map = {};
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (this.grid[r][c] === ".") {
+        const v = Math.max(-1, Math.min(1, raw[r][c] * 0.65));
+        if (Math.abs(v) >= 0.25) map[`${r},${c}`] = v;
+      }
+    }
+    return map;
+  }
+}
+
+function chooseAIMove(board) {
+  const n = board.size, col = board.toPlay, opp = col === "X" ? "O" : "X";
+  const stars = new Set(["2,2","2,6","4,4","6,2","6,6"]);
+  let best = null, bestScore = -1e9, bestReason = { zh: "拓展领地要点", en: "Key territory development" };
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    if (board.grid[r][c] !== ".") continue;
+    const res = board.play(r, c, col);
+    if (!res.ok) continue;
+    if (res.cap.length === 0 && board.isTrueEye(r, c, col)) continue;
+    let s = 0, reason = { zh: "占据实地与外势要点", en: "Claiming balanced territory" };
+    if (res.cap.length > 0) { s += 55 + res.cap.length * 26; reason = { zh: `提吃对方 ${res.cap.length} 子！`, en: `Capture ${res.cap.length} opponent stone(s)!` }; }
+    const own = res.next.group(r, c);
+    if (res.cap.length === 0 && own.libs.size === 1) s -= 46;
+    else s += Math.min(10, own.libs.size * 2.2);
+    for (const [nr, nc] of board.neighbors(r, c)) {
+      if (board.grid[nr][nc] === col) {
+        const fg = board.group(nr, nc);
+        if (fg.libs.size === 1 && own.libs.size >= 2) { s += 42 + fg.stones.length * 20; reason = { zh: "长出脱险，拯救被打吃的己方棋块！", en: "Save your group in Atari!" }; }
+      }
+      if (res.next.grid[nr][nc] === opp) {
+        const eg = res.next.group(nr, nc);
+        if (eg.libs.size === 1) { s += 26 + eg.stones.length * 10; if (s > 30) reason = { zh: "打吃进攻，迫使对手被动应对！", en: "Put opponent in Atari for sente!" }; }
+        else if (eg.libs.size === 2) s += 8;
+      }
+    }
+    const ed = Math.min(r, n - 1 - r, c, n - 1 - c);
+    if (board.moveCount < 10) {
+      if (stars.has(`${r},${c}`)) { s += 22; reason = { zh: "金角银边：抢占星位！", en: "Golden Corners: claim a Star Point!" }; }
+      else if (ed === 2 || ed === 3) s += 11;
+      else if (ed === 0) s -= 16;
+    } else if (ed === 0) s -= 6;
+    if (board.lastMove && Math.abs(board.lastMove[0] - r) + Math.abs(board.lastMove[1] - c) <= 2) s += 5;
+    s += Math.random() * 1.2;
+    if (s > bestScore) { bestScore = s; best = [r, c]; bestReason = reason; }
+  }
+  return bestScore < -16 ? null : { point: best, reason: bestReason };
+}
+
+// --- Curated Content Mirrors (matching Swift catalogs) ---
+const LESSONS = [
+  { id: "l1", ch: "Ch 1", term: { zh: "打吃 · 提子", en: "Atari & Capture" }, title: { zh: "提吃最后一口气", en: "Capture a Stone in Atari" },
+    rows: [".....","..X..",".XOX.",".....","....."], expected: [[3,2]], follow: [],
+    prompt: { zh: "中央白子只剩最后一口气（打吃状态）。点击 C2 填满它的最后一口气并将其提走！", en: "The White stone is in Atari with only 1 liberty left! Tap C2 to capture it." },
+    hint: { zh: "点击白子正下方的交叉点 C2。", en: "Tap directly beneath the White stone at C2." },
+    success: { zh: "提子成功！当棋块气数为零时立即从棋盘上提走。", en: "Captured! A group with zero liberties is lifted off the board." } },
+  { id: "l2", ch: "Ch 2", term: { zh: "双打吃", en: "Double Atari" }, title: { zh: "一子双打吃", en: "Classic Double Atari" },
+    rows: [".......","...X...","...OX..","....OX.",".......",".......","......."], expected: [[3,3]], follow: [],
+    prompt: { zh: "两颗白子各自仅剩两口气且共用 D4 气点。落下一子同时打吃两颗白子！", en: "Both White stones have 2 liberties sharing D4. Play the Double Atari!" },
+    hint: { zh: "落子在同时紧挨两颗白子的 D4。", en: "Play at D4 touching both White stones." },
+    success: { zh: "精彩双打吃！白棋最多只能救出一颗。", en: "Double Atari! White can save at most one stone." } },
+  { id: "l3", ch: "Ch 2", term: { zh: "征子", en: "Ladder (Shicho)" }, title: { zh: "扭羊头征子", en: "Chase the Ladder" },
+    rows: [".......","..XX...",".XOO...","..X....",".......",".......","......."], expected: [[2,4]], follow: [[3,3],[4,3]],
+    prompt: { zh: "继续发动征子！始终将白棋压在 1 口气，连续走出接下来的两步打吃。", en: "Continue the ladder! Keep White at 1 liberty with the next two zigzag ataris." },
+    hint: { zh: "先从右侧 E5 打吃，白棋向下长出后再在 D3 打吃！", en: "Block right at E5 first, then below at D3!" },
+    success: { zh: "教科书级扭羊头征子！一路把白棋赶向边线！", en: "Textbook ladder! White marches straight into the edge." } },
+  { id: "l4", ch: "Ch 2", term: { zh: "倒扑", en: "Snapback" }, title: { zh: "弃一子反提五子", en: "Corner Snapback" },
+    rows: ["..OX.","OOOX.","XXX..",".....","....."], expected: [[0,1]], follow: [[0,0],[0,1]],
+    prompt: { zh: "白棋四子在左上角仅有两口气！先扑入 B5 送吃，等白棋提吃后立刻在 B5 反提全歼五子！", en: "Throw in at B5! When White captures, immediately play B5 again to capture ALL 5 White stones!" },
+    hint: { zh: "先扑 B5，白棋提 A5 后立即回提 B5！", en: "Play B5, then recapture at B5!" },
+    success: { zh: "绝妙倒扑！反提五子不构成打劫，可以直接回提！", en: "Brilliant Snapback! Recapturing 5 stones is NOT a Ko." } },
+  { id: "l5", ch: "Ch 4", term: { zh: "两眼活棋", en: "Two Eyes (Iki)" }, title: { zh: "直三做活", en: "Live with Straight Three" },
+    rows: ["...XO..","XXXXO..","OOOOO..",".......",".......",".......","......."], expected: [[0,1]], follow: [],
+    prompt: { zh: "黑棋在左上角有连续三格空间（直三）。占领正中要点做出两个永远杀不死的真眼！", en: "Black has a 3-point Straight Three space. Split it at the center vital point to live!" },
+    hint: { zh: "落子在三格正中央的 B7。", en: "Play the middle intersection B7." },
+    success: { zh: "A7 与 C7 两个真眼赫然成形，净活！", en: "Two independent true eyes at A7 and C7 — alive forever!" } },
+  { id: "l6", ch: "Ch 4", term: { zh: "刀把五 · 双活", en: "Seki (Mutual Life)" }, title: { zh: "巧做双活保命", en: "Save Group via Seki" },
+    rows: ["..OO.OX","XX.OOOX","OOOOOOX","XXXXXXX",".......",".......","......."], expected: [[0,1]], follow: [],
+    prompt: { zh: "黑棋只够做一个眼，但白棋也只有 E7 一眼且共用 C6 公气！在 B7 做眼达成双活！", en: "Black only has room for 1 eye, yet White shares liberty C6! Secure A7 by playing B7 for Seki!" },
+    hint: { zh: "落子于 B7，此后双方谁填 C6 谁先被提！", en: "Play B7 — neither player dares play C6!" },
+    success: { zh: "双活成立！黑白双方和平共存，黑角绝处逢生！", en: "Seki achieved! Neither side can fill C6 without self-atari." } },
+  { id: "l7", ch: "Ch 6", term: { zh: "一路扳粘", en: "First-Line Yose" }, title: { zh: "一路扳粘收官", en: "First-Line Hane & Connect" },
+    rows: [".......","..XO...","..XO...","..XO...","..XO...","..XO...","..XO..."], expected: [[0,3]], follow: [[0,4],[0,2]],
+    prompt: { zh: "收官经典手筋！抢先在顶边 D7 一路扳，白棋挡住后再粘回 C7 多赚实地！", en: "Play the 1st-line Hane at D7; after White blocks at E7, connect back at C7!" },
+    hint: { zh: "先下 D7，白棋挡 E7 后粘回 C7！", en: "Play D7 first, then connect at C7!" },
+    success: { zh: "标准一路扳粘官子，比被动退守多赚 2 目以上！", en: "Classic Yose gaining 2+ precious endgame points!" } }
+];
+
+const TSUMEGO = [
+  { id: "t1", rank: "18k", cat: { zh: "吃子", en: "Capture" }, title: { zh: "角部关门吃", en: "Corner Trap" },
+    rows: ["OOX..","X....",".....",".....","....."], sol: [[1,1]],
+    goal: { zh: "黑先，提吃角上两颗白子。", en: "Black to play and capture 2 White stones." },
+    hint: { zh: "封死两颗白子仅存的最后一口气 B4！", en: "Fill White's last liberty at B4!" },
+    exp: { zh: "角部气少，封死 B4 立刻提吃两子。", en: "B4 fills the final liberty and captures both stones." } },
+  { id: "t2", rank: "16k", cat: { zh: "吃子", en: "Capture" }, title: { zh: "凌空枷吃", en: "Golden Net (Geta)" },
+    rows: [".......",".......","..XX...",".XO....",".X.....",".......","......."], sol: [[4,3]],
+    goal: { zh: "黑先，用枷吃罩住中央白子。", en: "Black to play and trap White in a Net." },
+    hint: { zh: "不要贴身打吃！下在白子斜下方 D3 凌空一枷。", en: "Play diagonally at D3 to seal both escape exits." },
+    exp: { zh: "D3 凌空虚罩，无论白棋向哪冲出均被封死。", en: "D3 casts a classic Geta net over both exits." } },
+  { id: "t3", rank: "15k", cat: { zh: "杀棋", en: "Kill" }, title: { zh: "打吃破假眼", en: "Shatter the False Eye" },
+    rows: [".O.OX..","OO.XX..","OOOX...","XXXX...",".......",".......","......."], sol: [[0,2]],
+    goal: { zh: "黑先，击破白棋假眼净杀全块。", en: "Black to play and shatter White's false eye." },
+    hint: { zh: "提掉边上仅剩一口气的白子 D7（下在 C7）！", en: "Capture D7 by playing at C7!" },
+    exp: { zh: "提吃 D7 后白棋只剩 A7 单眼，整块死亡。", en: "Capturing D7 leaves White with only 1 eye — dead!" } },
+  { id: "t4", rank: "13k", cat: { zh: "杀棋", en: "Kill" }, title: { zh: "点杀刀把五", en: "Kill Bulky Five" },
+    rows: ["...OX..","..OOX..","OOOOX..","XXXXX..",".......",".......","......."], sol: [[0,1]],
+    goal: { zh: "黑先，一击点杀角部刀把五。", en: "Black to play and kill Bulky Five." },
+    hint: { zh: "点中刀柄交汇急所 B7！", en: "Strike the vital point at B7!" },
+    exp: { zh: "占领 B7 后白棋无法分出两眼，净死。", en: "B7 collapses Bulky Five into a single doomed eye." } },
+  { id: "t5", rank: "14k", cat: { zh: "手筋", en: "Tesuji" }, title: { zh: "虎口倒扑七子", en: "Center Snapback" },
+    rows: [".......","..XXX..",".XOOOX.",".XO..X.",".XOOXX.","..XX...","......."], sol: [[3,3],[3,4],[3,3]],
+    goal: { zh: "黑先，扑入虎口倒扑全歼七颗白子！", en: "Black to play and capture 7 White stones by Snapback!" },
+    hint: { zh: "果断扑入 D4，等白棋提吃后再在 D4 反提！", en: "Throw in at D4, then recapture at D4!" },
+    exp: { zh: "经典虎口倒扑手筋，一举全歼七子！", en: "Textbook Snapback lifting all 7 White stones!" } },
+  { id: "t6", rank: "15k", cat: { zh: "对杀", en: "Semeai" }, title: { zh: "先紧外气赢对杀", en: "Fill Outside Liberty First" },
+    rows: [".X.OX..","XXOO.X.","XXOOOX.","OOOOOX.","XXXXXX.",".......","......."], sol: [[1,4]],
+    goal: { zh: "黑白共享公气 C7，各有一口外气——黑先制胜！", en: "Shared liberty C7 + 1 outside liberty each — Black to win!" },
+    hint: { zh: "千万别先填公气 C7！先紧白棋外气 E6！", en: "Never fill shared C7 first! Play White's outside liberty E6!" },
+    exp: { zh: "对杀铁律“先紧外气”，落子 E6 把白棋打成一口死气！", en: "Outside liberties first! E6 puts White in fatal Atari." } }
+];
+
+const JOSEKI = [
+  { id: "j1", size: 9, name: { zh: "星位点三三定式", en: "Star Point 3-3 Invasion" }, term: "星位点三三 · San-San",
+    init: null,
+    steps: [
+      { r:3, c:5, col:"X", zh:"黑占星位（4-4），均衡速度与外势。", en:"Black opens on the 4-4 Star Point." },
+      { r:2, c:6, col:"O", zh:"白棋直接点三三抢占角部实地。", en:"White immediately invades the 3-3 corner point." },
+      { r:2, c:5, col:"X", zh:"黑棋从宽阔一侧阻挡，准备筑厚外势。", en:"Black blocks on the wider side to build a wall." },
+      { r:3, c:6, col:"O", zh:"白棋顺势向下长出确保角部眼位。", en:"White extends downward to secure corner eye space." },
+      { r:4, c:5, col:"X", zh:"黑棋长厚外壁，辐射整个中腹。", en:"Black lengthens the outer wall facing the center." },
+      { r:1, c:5, col:"O", zh:"白棋二路扳扩大实地并试探断点。", en:"White plays the 2nd-line hane for corner points." },
+      { r:1, c:4, col:"X", zh:"黑棋反扳封锁，压低白棋角空。", en:"Black counter-hanes to seal White in." },
+      { r:2, c:4, col:"O", zh:"白棋打吃借力定型。", en:"White plays atari to force Black to connect." },
+      { r:3, c:4, col:"X", zh:"黑棋坚实粘上！白棋角部安稳做活，黑棋得铁厚外势并保持先手。", en:"Black connects solidly — White takes corner cash, Black gets thickness & sente!" }
+    ]
+  },
+  { id: "j2", size: 9, name: { zh: "扭十字长一方", en: "Extend from Crosscut" }, term: "扭十字长一方 · Crosscut",
+    init: [".........",".........",".........","...XO....","...OX....",".........",".........",".........","........."],
+    steps: [
+      { r:4, c:5, col:"X", zh:"格言“扭十字长一方”：黑棋长出增至 5 口气！", en:"Golden proverb: extend from a crosscut to jump to 5 liberties!" },
+      { r:3, c:5, col:"O", zh:"白棋必须跟着长出保持气数。", en:"White extends in parallel to stay alive in the fight." },
+      { r:5, c:3, col:"X", zh:"己方稳固后回头打吃左侧白子！", en:"With your right group strong, atari White's isolated stone!" },
+      { r:4, c:2, col:"O", zh:"白棋向左逃出。", en:"White escapes to the left." },
+      { r:2, c:4, col:"X", zh:"顺势“二子头必扳”，全局势如破竹！", en:"Finish with Hane at the Head of Two Stones!" }
+    ]
+  },
+  { id: "j3", size: 9, name: { zh: "竹节连接与防断", en: "Bamboo Joint Shape" }, term: "双（竹节）· Bamboo Joint",
+    init: [".........",".........","...X.X...","...X.X...",".........",".........",".........",".........","........."],
+    steps: [
+      { r:1, c:4, col:"O", zh:"白棋上方试探竹节空口。", en:"White probes the top gap of Black's Bamboo Joint." },
+      { r:2, c:4, col:"X", zh:"黑棋稳稳粘上，五子连成铁壁！", en:"Black blocks solidly — completely uncuttable!" },
+      { r:4, c:4, col:"O", zh:"即便白棋再冲下方……", en:"Even if White probes underneath too..." },
+      { r:3, c:4, col:"X", zh:"黑棋补齐下方，竹节固若金汤！", en:"Black connects cleanly — rock-solid Bamboo Joint!" }
+    ]
+  }
+];
+
+const GLOSSARY = [
+  ["气","Qì","Liberty","Dame","与棋子上下左右紧邻的空交叉点，气尽则被提。","Empty orthogonal intersection adjacent to a stone or group.","中腹4气、边3气、角2气","Center=4, Edge=3, Corner=2"],
+  ["打吃","Dǎ chī","Atari","Atari","使对方棋块只剩最后一口气的着法。","A move leaving an opponent group with only 1 liberty.","先算逃出后是否增气","Check if escaping gains liberties!"],
+  ["提子","Tí zǐ","Capture","Agehama","填满对方最后一口气并移出棋盘。","Removing enemy stones with zero liberties.","提子优先于禁入点","Capture overrides suicide"],
+  ["打劫","Dǎ jié","Ko","Kō","单子互提的循环局面，禁止立刻提回。","Single-stone recapture loop; immediate retake forbidden.","先找劫材再提回","Play a Ko Threat elsewhere first"],
+  ["征子","Zhēng zǐ","Ladder","Shichō","连续斜向打吃直至对方撞边被吃。","Zigzag atari chase into the board edge.","务必看清斜线引征子","Check the diagonal for ladder-breakers"],
+  ["枷吃","Jiā chī","Net","Geta","凌空虚罩封死对手所有逃路。","Loosely trapping a stone without direct contact.","征子不利改用枷吃","When ladders fail, try a Net"],
+  ["倒扑","Dào pū","Snapback","Uttegaeshi","弃一子送吃后立刻反提对手整块棋。","Sacrificing 1 stone to immediately recapture a larger group.","倒扑不是打劫","Not a Ko because multiple stones are taken"],
+  ["双打吃","Shuāng dǎ chī","Double Atari","Ryō-atari","一手棋同时打吃对方两块孤棋。","One move putting two separate groups in Atari.","留意两气棋子的公气","Watch shared liberties of 2-liberty stones"],
+  ["两眼活棋","Liǎng yǎn","Two Eyes","Iki","拥有两个独立真眼的棋块永远杀不死。","Two separate true eyes make a group uncapturable.","真眼需守住斜角","Verify diagonal control!"],
+  ["双活","Shuāng huó","Seki","Seki","双方均无两眼但谁先紧气谁先死的共存状态。","Mutual life where neither side can attack without dying.","切勿误填双活公气","Never fill shared Seki liberties"],
+  ["手筋","Shǒu jīn","Tesuji","Tesuji","局部最精妙高效的战术妙手。","Clever local tactical move maximizing stone efficiency.","气紧时先想扑与挖","Look for throw-ins and wedges"],
+  ["虎口","Hǔ kǒu","Tiger's Mouth","Kake-tsugi","三子环抱一空，对方扑入即成打吃。","3-stone U-shape where an enemy step-in is instant Atari.","既防断又自带眼位","Strong connection + eye shape"],
+  ["竹节","Zhú jié","Bamboo Joint","Takefu","2×3 并排双连形，几乎无法被切断。","2×3 parallel shape that is virtually uncuttable.","轻灵无比的好形","Strongest light connecting shape"],
+  ["愚形三角","Yú xíng sān jiǎo","Empty Triangle","Aki-sankaku","无敌子逼迫时三子拐成直角，效率低下。","Inefficient 3-stone L-clump around an empty corner.","拐角无敌子少走空三角","Avoid bending without an enemy stone"],
+  ["扳","Bān","Hane","Hane","紧贴对方棋子斜向拐头封锁。","Diagonal wrap around an enemy stone's head.","二子头必扳","Hane at the head of two stones!"],
+  ["定式","Dìng shì","Joseki","Jōseki","角部双方两分的经典标准攻防序列。","Standard balanced corner sequence.","重理解而非死记","Learn the why, not rote moves"],
+  ["先手/后手","Xiān/Hòu shǒu","Sente & Gote","Sente / Gote","先手保留主动权，后手交出主动权。","Sente keeps initiative; Gote surrenders it.","官子先走先手","Always play Sente endgame first"],
+  ["贴目","Tiē mù","Komi","Komi","为平衡黑先优势补偿给白棋的分数。","Points given to White to offset Black's first move.","半目保证绝无和棋","Half-point prevents draws"]
+];
+
+// --- App State ---
+let board = GoEngine.fromASCII(LESSONS[0].rows);
+let markers = [];
+let moveNums = {};
+let lessonIdx = 0, lessonFollow = 0, lessonSolved = false, lessonHint = false, lessonMsg = null;
+let tsuIdx = 0, tsuCursor = 0, tsuSolved = false, tsuHint = false, tsuMsg = null, tsuRating = 1000, tsuStreak = 0;
+let josIdx = 0, josStep = 0, josMode = "guided", josMsg = null;
+let aiBoard = new GoEngine(9, "X", 5.5), aiHist = [], aiHeat = false, aiHint = null, aiScoring = false, aiMsg = null, aiMoveNums = {}, aiShowNums = false;
+let busy = false;
+
+function resetLesson(idx) {
+  lessonIdx = idx; lessonFollow = 0; lessonSolved = false; lessonHint = false; lessonMsg = null; moveNums = {};
+  board = GoEngine.fromASCII(LESSONS[idx].rows);
+  renderAll();
+}
+function resetTsumego(idx) {
+  tsuIdx = idx; tsuCursor = 0; tsuSolved = false; tsuHint = false; tsuMsg = null; moveNums = {};
+  board = GoEngine.fromASCII(TSUMEGO[idx].rows);
+  renderAll();
+}
+function resetJoseki(idx, mode = josMode) {
+  josIdx = idx; josMode = mode; josStep = 0; josMsg = null; moveNums = {};
+  const j = JOSEKI[idx];
+  board = j.init ? GoEngine.fromASCII(j.init, j.steps[0].col) : new GoEngine(j.size, j.steps[0].col);
+  renderAll();
+}
+function resetAI() {
+  aiBoard = new GoEngine(9, "X", 5.5); aiHist = []; aiHint = null; aiScoring = false; aiMsg = null; aiMoveNums = {};
+  board = aiBoard; renderAll();
+}
+
+function toggleLang() {
+  lang = lang === "zh" ? "en" : "zh";
+  renderAll();
+}
+function cycleTheme() {
+  themeIdx = (themeIdx + 1) % THEMES.length;
+  renderAll();
+}
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.getElementById("boardWorkspace").style.display = tab === "glossary" ? "none" : "grid";
+  document.getElementById("glossaryWorkspace").classList.toggle("visible", tab === "glossary");
+  if (tab === "learn") resetLesson(lessonIdx);
+  else if (tab === "tsumego") resetTsumego(tsuIdx);
+  else if (tab === "joseki") resetJoseki(josIdx);
+  else if (tab === "play") { board = aiBoard; renderAll(); }
+  else renderGlossary();
+}
+
+// --- Canvas Goban Rendering ---
+const canvas = document.getElementById("goban");
+const ctx = canvas.getContext("2d");
+
+function drawBoard() {
+  const S = canvas.width, n = board.size;
+  const th = THEMES[themeIdx];
+  canvas.style.borderColor = th.edge;
+  const margin = Math.max(58, S * 0.088);
+  const step = (S - margin * 2) / (n - 1);
+
+  // Kaya wood base + grain
+  const grad = ctx.createLinearGradient(0, 0, S, S);
+  grad.addColorStop(0, th.bg); grad.addColorStop(1, th.bg);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, S, S);
+  ctx.strokeStyle = th.grain;
+  for (let i = 0; i < 28; i++) {
+    const y = (S / 28) * i;
+    ctx.lineWidth = i % 4 === 0 ? 3 : 1.4;
+    ctx.beginPath(); ctx.moveTo(0, y);
+    ctx.bezierCurveTo(S * 0.33, y + (i%2?6:-6), S * 0.66, y + (i%2?-7:7), S, y);
+    ctx.stroke();
+  }
+
+  // Grid
+  ctx.strokeStyle = "rgba(27,28,31,0.78)";
+  for (let i = 0; i < n; i++) {
+    const p = margin + i * step;
+    ctx.lineWidth = (i === 0 || i === n - 1) ? 3.2 : 1.8;
+    ctx.beginPath(); ctx.moveTo(margin, p); ctx.lineTo(S - margin, p); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p, margin); ctx.lineTo(p, S - margin); ctx.stroke();
+  }
+
+  // Star points
+  const stars = n === 5 ? [[2,2]] : n === 7 ? [[2,2],[2,4],[3,3],[4,2],[4,4]] : [[2,2],[2,6],[4,4],[6,2],[6,6]];
+  ctx.fillStyle = "rgba(27,28,31,0.88)";
+  stars.forEach(([r, c]) => {
+    ctx.beginPath(); ctx.arc(margin + c * step, margin + r * step, Math.max(5.5, step * 0.1), 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Coordinates
+  ctx.fillStyle = "rgba(27,28,31,0.62)";
+  ctx.font = `700 ${Math.round(margin * 0.34)}px ui-monospace, monospace`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let i = 0; i < n; i++) {
+    const p = margin + i * step;
+    ctx.fillText(COLS[i], p, margin * 0.42);
+    ctx.fillText(COLS[i], p, S - margin * 0.42);
+    ctx.fillText(String(n - i), margin * 0.40, p);
+    ctx.fillText(String(n - i), S - margin * 0.40, p);
+  }
+
+  // Territory / Influence overlay (Play AI)
+  if (currentTab === "play") {
+    if (aiScoring) {
+      const sc = aiBoard.scoreChinese();
+      Object.entries(sc.tMap).forEach(([k, owner]) => {
+        const [r, c] = k.split(",").map(Number);
+        const x = margin + c * step, y = margin + r * step, b = step * 0.36;
+        ctx.fillStyle = owner === "X" ? "rgba(27,28,31,0.72)" : "rgba(255,255,255,0.88)";
+        ctx.fillRect(x - b/2, y - b/2, b, b);
+      });
+    } else if (aiHeat) {
+      const inf = aiBoard.influenceMap();
+      Object.entries(inf).forEach(([k, val]) => {
+        const [r, c] = k.split(",").map(Number);
+        const x = margin + c * step, y = margin + r * step, b = step * 0.34;
+        ctx.fillStyle = val > 0 ? `rgba(27,28,31,${Math.min(0.6, val*0.65)})` : `rgba(255,255,255,${Math.min(0.75, -val*0.75)})`;
+        ctx.fillRect(x - b/2, y - b/2, b, b);
+      });
+    }
+  }
+
+  // Ko square
+  if (board.ko) {
+    const [kr, kc] = board.ko, x = margin + kc * step, y = margin + kr * step, sz = step * 0.42;
+    ctx.strokeStyle = "#BB382C"; ctx.lineWidth = 4;
+    ctx.strokeRect(x - sz/2, y - sz/2, sz, sz);
+  }
+
+  // Stones
+  const atari = currentTab === "joseki" ? new Set() : board.atariSet();
+  const activeNums = currentTab === "play" ? (aiShowNums ? aiMoveNums : {}) : moveNums;
+  const rad = step * 0.45;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const v = board.grid[r][c]; if (v === ".") continue;
+    const x = margin + c * step, y = margin + r * step;
+    // Shadow
+    ctx.save(); ctx.fillStyle = "rgba(24,14,6,0.28)";
+    ctx.beginPath(); ctx.arc(x + rad * 0.12, y + rad * 0.16, rad * 0.98, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    // 3D Stone
+    const sg = ctx.createRadialGradient(x - rad * 0.3, y - rad * 0.32, rad * 0.08, x, y, rad);
+    if (v === "X") {
+      sg.addColorStop(0, "#4B4E56"); sg.addColorStop(0.45, "#1E2025"); sg.addColorStop(1, "#090A0C");
+    } else {
+      sg.addColorStop(0, "#FFFFFF"); sg.addColorStop(0.65, "#F2EFE7"); sg.addColorStop(1, "#CFCAC0");
+    }
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = v === "X" ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.16)";
+    ctx.lineWidth = 1.5; ctx.stroke();
+
+    if (atari.has(`${r},${c}`)) {
+      ctx.strokeStyle = "#BB382C"; ctx.lineWidth = Math.max(3.5, rad * 0.14);
+      ctx.beginPath(); ctx.arc(x, y, rad * 1.04, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    const num = activeNums[`${r},${c}`];
+    const isLast = board.lastMove && board.lastMove[0] === r && board.lastMove[1] === c;
+    if (num) {
+      ctx.fillStyle = isLast ? "#E04A3D" : (v === "X" ? "#FFF" : "#1B1C1F");
+      ctx.font = `800 ${Math.round(rad * 0.85)}px -apple-system, sans-serif`;
+      ctx.fillText(String(num), x, y + 1);
+    } else if (isLast) {
+      ctx.strokeStyle = "#BB382C"; ctx.lineWidth = Math.max(3.5, rad * 0.15);
+      ctx.beginPath(); ctx.arc(x, y, rad * 0.44, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  // Hint / Coach Glow Marker
+  let glowPt = null;
+  if (currentTab === "learn" && lessonHint && !lessonSolved) {
+    const l = LESSONS[lessonIdx];
+    glowPt = lessonFollow === 0 ? l.expected[0] : l.follow[lessonFollow - 1];
+  } else if (currentTab === "tsumego" && tsuHint && !tsuSolved) {
+    glowPt = TSUMEGO[tsuIdx].sol[tsuCursor];
+  } else if (currentTab === "joseki" && josMode === "drill" && josStep < JOSEKI[josIdx].steps.length && josMsg === "hint") {
+    const st = JOSEKI[josIdx].steps[josStep]; glowPt = [st.r, st.c];
+  } else if (currentTab === "play" && aiHint && aiHint.point) {
+    glowPt = aiHint.point;
+  }
+  if (glowPt) {
+    const [gr, gc] = glowPt, x = margin + gc * step, y = margin + gr * step;
+    ctx.fillStyle = "rgba(198,149,70,0.28)";
+    ctx.beginPath(); ctx.arc(x, y, step * 0.38, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#C69546"; ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.arc(x, y, step * 0.25, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+
+canvas.addEventListener("click", (ev) => {
+  if (busy) return;
+  const rect = canvas.getBoundingClientRect();
+  const sx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+  const sy = (ev.clientY - rect.top) * (canvas.height / rect.height);
+  const n = board.size, margin = Math.max(58, canvas.width * 0.088), step = (canvas.width - margin * 2) / (n - 1);
+  const c = Math.round((sx - margin) / step), r = Math.round((sy - margin) / step);
+  if (r < 0 || r >= n || c < 0 || c >= n) return;
+  if (Math.hypot(sx - (margin + c * step), sy - (margin + r * step)) > step * 0.56) return;
+  handleTap(r, c);
+});
+
+function handleTap(r, c) {
+  if (currentTab === "learn") {
+    if (lessonSolved) return;
+    const l = LESSONS[lessonIdx];
+    const expectedList = lessonFollow === 0 ? l.expected : [l.follow[lessonFollow - 1]];
+    const res = board.play(r, c);
+    if (!res.ok) { playClack("error"); lessonMsg = { good: false, txt: t("该落点不合法（禁入或打劫）。", "Illegal intersection (occupied/suicide/Ko).") }; renderAll(); return; }
+    if (!expectedList.some(([er, ec]) => er === r && ec === c)) {
+      playClack("error");
+      lessonMsg = { good: false, txt: t(`落于 ${COLS[c]}${board.size - r} 不是本课要点，再试试或点“提示”！`, `${COLS[c]}${board.size - r} isn't the key move here. Try again or tap Hint!`) };
+      renderAll(); return;
+    }
+    board = res.next; moveNums[`${r},${c}`] = Object.keys(moveNums).length + 1;
+    playClack(res.cap.length ? "capture" : "stone");
+    if (lessonFollow < l.follow.length) {
+      const [rr, rc] = l.follow[lessonFollow]; lessonFollow++; busy = true;
+      lessonMsg = { good: true, txt: t("好棋！看白棋应对……", "Great move! Watch White's reply...") };
+      renderAll();
+      setTimeout(() => {
+        const rep = board.play(rr, rc);
+        if (rep.ok) { board = rep.next; moveNums[`${rr},${rc}`] = Object.keys(moveNums).length + 1; lessonFollow++; playClack(rep.cap.length ? "capture" : "stone"); }
+        busy = false;
+        if (lessonFollow - 1 >= l.follow.length) { lessonSolved = true; lessonMsg = { good: true, txt: l.success[lang] }; playClack("success"); }
+        else lessonMsg = { good: true, txt: t("趁胜追击！走完下一手！", "Finish the combination!") };
+        renderAll();
+      }, 420);
+    } else {
+      lessonSolved = true; lessonMsg = { good: true, txt: l.success[lang] }; playClack("success"); renderAll();
+    }
+  } else if (currentTab === "tsumego") {
+    if (tsuSolved) return;
+    const p = TSUMEGO[tsuIdx];
+    const [er, ec] = p.sol[tsuCursor];
+    const res = board.play(r, c);
+    if (!res.ok) { playClack("error"); renderAll(); return; }
+    if (r !== er || c !== ec) {
+      playClack("error"); tsuStreak = 0; tsuRating = Math.max(800, tsuRating - 8);
+      tsuMsg = { good: false, txt: t(`${COLS[c]}${board.size - r} 不是正解，再细算一步！`, `Not ${COLS[c]}${board.size - r} — read one move deeper!`) };
+      renderAll(); return;
+    }
+    board = res.next; tsuCursor++; moveNums[`${r},${c}`] = tsuCursor;
+    playClack(res.cap.length ? "capture" : "stone");
+    if (tsuCursor >= p.sol.length) {
+      tsuSolved = true; tsuStreak++; tsuRating += tsuHint ? 8 : 24;
+      tsuMsg = { good: true, txt: p.exp[lang] }; playClack("success"); renderAll();
+    } else {
+      const [rr, rc] = p.sol[tsuCursor]; busy = true;
+      tsuMsg = { good: true, txt: t("好手！看白棋抵抗……", "Sharp move! White resists...") }; renderAll();
+      setTimeout(() => {
+        const rep = board.play(rr, rc);
+        if (rep.ok) { board = rep.next; tsuCursor++; moveNums[`${rr},${rc}`] = tsuCursor; playClack(rep.cap.length ? "capture" : "stone"); }
+        busy = false;
+        tsuMsg = { good: true, txt: t("找出致命一击！", "Find the finishing move!") }; renderAll();
+      }, 420);
+    }
+  } else if (currentTab === "joseki") {
+    if (josMode !== "drill") return;
+    const j = JOSEKI[josIdx];
+    if (josStep >= j.steps.length) return;
+    const st = j.steps[josStep];
+    if (r === st.r && c === st.c) {
+      const res = board.play(r, c, st.col);
+      if (res.ok) {
+        board = res.next; josStep++; moveNums[`${r},${c}`] = josStep; josMsg = null;
+        playClack(josStep === j.steps.length ? "success" : "stone");
+        renderAll();
+      }
+    } else {
+      playClack("error"); josMsg = "wrong"; renderAll();
+    }
+  } else if (currentTab === "play") {
+    if (aiScoring || aiBoard.toPlay !== "X") return;
+    const res = aiBoard.play(r, c, "X");
+    if (!res.ok) {
+      playClack("error");
+      aiMsg = res.err === "ko" ? t("违反打劫规则（禁全同）！", "Ko violation: cannot immediately recapture!") : t("禁入点或已有棋子！", "Illegal move (suicide or occupied)!");
+      renderAll(); return;
+    }
+    aiHist.push(aiBoard); aiBoard = res.next; board = aiBoard; aiHint = null; aiMsg = null;
+    aiMoveNums[`${r},${c}`] = aiBoard.moveCount;
+    playClack(res.cap.length ? "capture" : "stone");
+    renderAll();
+    busy = true;
+    setTimeout(() => {
+      const pick = chooseAIMove(aiBoard);
+      if (pick) {
+        const ar = aiBoard.play(pick.point[0], pick.point[1], "O");
+        if (ar.ok) { aiBoard = ar.next; board = aiBoard; aiMoveNums[`${pick.point[0]},${pick.point[1]}`] = aiBoard.moveCount; playClack(ar.cap.length ? "capture" : "stone"); }
+      } else {
+        aiBoard = aiBoard.pass(); board = aiBoard; aiMsg = t("AI 停一手。", "AI passed.");
+        if (aiBoard.passes >= 2) aiScoring = true;
+      }
+      busy = false; renderAll();
+    }, 260);
+  }
+}
+
+function renderRightPanel() {
+  const el = document.getElementById("rightPanel");
+  if (currentTab === "learn") {
+    const l = LESSONS[lessonIdx];
+    el.innerHTML = `
+      <span class="tag tag-red">${l.ch} · ${l.term.zh} · ${l.term.en}</span>
+      <h2 class="panel-title">${l.title[lang]}</h2>
+      <p class="panel-desc">${l.prompt[lang]}</p>
+      ${lessonHint && !lessonSolved ? `<div class="banner hint">💡 ${l.hint[lang]}</div>` : ""}
+      ${lessonMsg ? `<div class="banner ${lessonMsg.good ? "good" : "bad"}">${lessonMsg.txt}</div>` : ""}
+      <div class="btn-row">
+        ${!lessonSolved ? `<button class="btn" onclick="lessonHint=true;renderAll()">💡 ${t("提示","Hint")}</button>` : ""}
+        <button class="btn" onclick="resetLesson(lessonIdx)">↺ ${t("重置","Reset")}</button>
+        <button class="btn btn-jade" onclick="resetLesson((lessonIdx+1)%LESSONS.length)">${t("下一课 →","Next Lesson →")}</button>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted)">${t("精选体系课程体验（完整 iOS 版共 6 章 24 课 49 步实战）","Featured Curriculum Drills (Full iOS App: 6 Chapters · 24 Lessons · 49 Drills)")}</div>
+      <div class="list-grid">
+        ${LESSONS.map((item, i) => `
+          <button class="item-btn ${i===lessonIdx?"active":""}" onclick="resetLesson(${i})">
+            <div class="it-top"><span>${item.ch}</span><span>${item.term[lang]}</span></div>
+            <div class="it-name">${item.title[lang]}</div>
+          </button>`).join("")}
+      </div>`;
+  } else if (currentTab === "tsumego") {
+    const p = TSUMEGO[tsuIdx];
+    el.innerHTML = `
+      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+        <span class="tag tag-red">${p.rank} · ${p.cat[lang]}</span>
+        <span class="tag tag-gold">★ ${t("棋力分","Rating")} ${tsuRating}</span>
+        <span class="tag tag-jade">🔥 ${t("连胜","Streak")} ${tsuStreak}</span>
+      </div>
+      <h2 class="panel-title">${p.title[lang]}</h2>
+      <p class="panel-desc">${p.goal[lang]}</p>
+      ${tsuHint && !tsuSolved ? `<div class="banner hint">💡 ${p.hint[lang]}</div>` : ""}
+      ${tsuMsg ? `<div class="banner ${tsuMsg.good ? "good" : "bad"}">${tsuMsg.txt}</div>` : ""}
+      <div class="btn-row">
+        ${!tsuSolved ? `<button class="btn" onclick="tsuHint=true;renderAll()">💡 ${t("提示","Hint")}</button>` : ""}
+        <button class="btn" onclick="resetTsumego(tsuIdx)">↺ ${t("重做","Retry")}</button>
+        <button class="btn btn-jade" onclick="resetTsumego((tsuIdx+1)%TSUMEGO.length)">${t("下一题 →","Next Puzzle →")}</button>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted)">${t("精选死活题（完整 iOS 版共 36 道六类题库）","Featured Tsumego (Full iOS App: 36 Verified Puzzles)")}</div>
+      <div class="list-grid">
+        ${TSUMEGO.map((item, i) => `
+          <button class="item-btn ${i===tsuIdx?"active":""}" onclick="resetTsumego(${i})">
+            <div class="it-top"><span>${item.rank}</span><span>${item.cat[lang]}</span></div>
+            <div class="it-name">${item.title[lang]}</div>
+          </button>`).join("")}
+      </div>`;
+  } else if (currentTab === "joseki") {
+    const j = JOSEKI[josIdx];
+    const curNote = josStep === 0
+      ? t("点击“下一步”逐步演播讲解，或切换“默摆演练”凭记忆摆出全谱！", "Tap Next Move for guided coaching, or switch to Memory Drill to rehearse from memory!")
+      : j.steps[josStep - 1][lang];
+    el.innerHTML = `
+      <div class="btn-row">
+        <button class="btn ${josMode==="guided"?"btn-primary":""}" onclick="resetJoseki(josIdx,'guided')">${t("名师精讲","Guided Study")}</button>
+        <button class="btn ${josMode==="drill"?"btn-primary":""}" onclick="resetJoseki(josIdx,'drill')">${t("默摆演练","Memory Drill")}</button>
+      </div>
+      <span class="tag tag-red">${j.term} (${josStep}/${j.steps.length})</span>
+      <h2 class="panel-title">${j.name[lang]}</h2>
+      ${josMode === "guided" ? `
+        <p class="panel-desc">${curNote}</p>
+        <div class="btn-row">
+          <button class="btn" onclick="josekiStep(-1)">← ${t("上一步","Prev")}</button>
+          <button class="btn btn-primary" onclick="josekiStep(1)">${josStep>=j.steps.length?t("重播","Replay"):t("下一步 →","Next Move →")}</button>
+        </div>` : `
+        <p class="panel-desc">${josStep>=j.steps.length ? t("🎉 默摆全对！已完整掌握本定式！","🎉 Perfect recall! Sequence mastered!") : t(`第 ${josStep+1} 手：请点击棋盘摆出${j.steps[josStep].col==="X"?"黑棋":"白棋"}的下一手。`,`Move ${josStep+1}: Play ${j.steps[josStep].col==="X"?"Black":"White"}'s stone from memory.`)}</p>
+        ${josMsg==="wrong"?`<div class="banner bad">${t("落点不对，再想想或点提示！","Not quite — try again or tap Hint!")}</div>`:""}
+        <div class="btn-row">
+          ${josStep<j.steps.length?`<button class="btn" onclick="josMsg='hint';renderAll()">💡 ${t("提示落点","Show Hint")}</button>`:""}
+          <button class="btn" onclick="resetJoseki(josIdx,'drill')">↺ ${t("重新默摆","Restart")}</button>
+        </div>`}
+      <div class="list-grid">
+        ${JOSEKI.map((item, i) => `
+          <button class="item-btn ${i===josIdx?"active":""}" onclick="resetJoseki(${i})">
+            <div class="it-top"><span>${item.size}×${item.size}</span><span>${item.steps.length} ${t("手","moves")}</span></div>
+            <div class="it-name">${item.name[lang]}</div>
+          </button>`).join("")}
+      </div>`;
+  } else if (currentTab === "play") {
+    const sc = aiBoard.scoreChinese();
+    el.innerHTML = `
+      <span class="tag tag-jade">9×9 ${t("人机手谈 · 贴 5.5 目","Play Go AI · Komi 5.5")}</span>
+      <h2 class="panel-title">${t("与围棋 AI 手谈对弈","Spar with GoCraft AI")}</h2>
+      <p class="panel-desc">${t("您执黑先行。随时开启“领地形势图”或点击“名师支招”查看实时战术建议！（完整 iOS 版还支持 13×13、4 档棋力 AI 与让子）","You play Black first. Toggle Territory Heatmap or tap Coach Hint anytime for live guidance! (Full iOS app also includes 13×13, 4 AI ranks, and handicaps.)")}</p>
+      ${aiMsg ? `<div class="banner bad">${aiMsg}</div>` : ""}
+      ${aiHint ? `<div class="banner hint">✨ ${t("名师建议：","Coach Suggests: ")}${aiHint.point ? `${COLS[aiHint.point[1]]}${aiBoard.size-aiHint.point[0]} — ` : ""}${aiHint.reason[lang]}</div>` : ""}
+      ${aiScoring ? `<div class="banner good">🏁 ${t(`中国数子：黑 ${sc.bTotal.toFixed(1)}（${sc.bS}子+${sc.bT}空） vs 白 ${sc.wTotal.toFixed(1)}（${sc.wS}子+${sc.wT}空+贴5.5） → ${sc.bTotal>=sc.wTotal?"黑棋胜！":"白棋胜！"}`, `Chinese Score: Black ${sc.bTotal.toFixed(1)} vs White ${sc.wTotal.toFixed(1)} → ${sc.bTotal>=sc.wTotal?"Black Wins!":"White Wins!"}`)}</div>` : ""}
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="runCoachHint()">💡 ${t("名师支招","Coach Hint")}</button>
+        <button class="btn ${aiHeat?"btn-primary":""}" onclick="aiHeat=!aiHeat;renderAll()">🗺 ${t("领地形势图","Territory")}</button>
+        <button class="btn ${aiShowNums?"btn-primary":""}" onclick="aiShowNums=!aiShowNums;renderAll()"># ${t("手数","Nums")}</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="undoAI()">↶ ${t("悔棋","Undo")}</button>
+        <button class="btn" onclick="passAI()">✋ ${t("停一手","Pass")}</button>
+        <button class="btn btn-jade" onclick="aiScoring=!aiScoring;renderAll()">🏁 ${aiScoring?t("继续下","Resume"):t("数子终局","Score")}</button>
+        <button class="btn" onclick="resetAI()">↺ ${t("新局","New")}</button>
+      </div>`;
+  }
+}
+
+function josekiStep(delta) {
+  const j = JOSEKI[josIdx];
+  let nextStep = josStep + delta;
+  if (nextStep > j.steps.length) nextStep = 0;
+  if (nextStep < 0) nextStep = 0;
+  let b = j.init ? GoEngine.fromASCII(j.init, j.steps[0].col) : new GoEngine(j.size, j.steps[0].col);
+  moveNums = {};
+  for (let i = 0; i < nextStep; i++) {
+    const st = j.steps[i], res = b.play(st.r, st.c, st.col);
+    if (res.ok) { b = res.next; moveNums[`${st.r},${st.c}`] = i + 1; }
+  }
+  board = b; josStep = nextStep;
+  if (delta > 0) playClack("stone");
+  renderAll();
+}
+function runCoachHint() {
+  if (aiScoring || aiBoard.toPlay !== "X") return;
+  aiHint = chooseAIMove(aiBoard) || { point: null, reason: { zh: "边界已定型，建议停一手终局。", en: "Boundaries settled — time to Pass." } };
+  renderAll();
+}
+function undoAI() {
+  if (!aiHist.length) return;
+  aiBoard = aiHist.pop(); board = aiBoard; aiScoring = false; aiHint = null; aiMsg = null; renderAll();
+}
+function passAI() {
+  if (aiScoring || aiBoard.toPlay !== "X") return;
+  aiHist.push(aiBoard); aiBoard = aiBoard.pass(); board = aiBoard;
+  if (aiBoard.passes >= 2) { aiScoring = true; renderAll(); return; }
+  const pick = chooseAIMove(aiBoard);
+  if (pick) { const r = aiBoard.play(pick.point[0], pick.point[1], "O"); if (r.ok) { aiBoard = r.next; board = aiBoard; } }
+  else { aiBoard = aiBoard.pass(); board = aiBoard; aiScoring = true; }
+  renderAll();
+}
+
+function renderGlossary() {
+  const q = (document.getElementById("glSearch").value || "").trim().toLowerCase();
+  document.getElementById("glTitle").textContent = t("围棋中英日双语术语词典", "Bilingual Chinese–English–Japanese Go Glossary");
+  document.getElementById("glSearch").placeholder = t("搜索打吃、征子、Atari、Ko...", "Search Atari, Ko, Ladder, 打吃...");
+  const list = GLOSSARY.filter(g => !q || g.join(" ").toLowerCase().includes(q));
+  document.getElementById("glGrid").innerHTML = list.map(g => `
+    <div class="g-card">
+      <div class="g-head"><span class="g-zh">${g[0]}</span><span style="font-size:12px;color:var(--muted)">${g[1]}</span></div>
+      <div class="g-en">${g[2]} · ${g[3]}</div>
+      <div class="g-desc">${lang==="zh" ? g[4] : g[5]}</div>
+      <div class="g-tip">💡 ${lang==="zh" ? g[6] : g[7]}</div>
+    </div>`).join("");
+}
+
+function renderAll() {
+  document.getElementById("hdrTitle").textContent = t("围棋工坊 · GoCraft", "GoCraft · 围棋工坊");
+  document.getElementById("hdrSub").textContent = t("中英双语 iOS & iPadOS 围棋学院 · 交互预览", "Bilingual iOS & iPadOS Go Academy · Live Preview");
+  document.getElementById("themeBtn").textContent = THEMES[themeIdx][lang];
+  document.getElementById("langBtn").textContent = lang === "zh" ? "中 / EN" : "EN / 中";
+  document.getElementById("tabLearn").textContent = t("学棋 · Learn", "Learn · 学棋");
+  document.getElementById("tabTsumego").textContent = t("死活题 · Tsumego", "Tsumego · 死活");
+  document.getElementById("tabJoseki").textContent = t("定式 · Joseki", "Joseki · 定式");
+  document.getElementById("tabPlay").textContent = t("对弈 · Play AI", "Play AI · 对弈");
+  document.getElementById("tabGlossary").textContent = t("词典 · Glossary", "Glossary · 词典");
+
+  document.getElementById("turnIndicator").textContent = board.toPlay === "X"
+    ? t("● 黑棋先行", "● Black to Play")
+    : t("○ 白棋先行", "○ White to Play");
+  document.getElementById("captureIndicator").textContent = currentTab === "play"
+    ? t(`黑提 ${aiBoard.blackCaps} · 白提 ${aiBoard.whiteCaps}`, `B Cap ${aiBoard.blackCaps} · W Cap ${aiBoard.whiteCaps}`)
+    : `${board.size}×${board.size}`;
+
+  const sbWrap = document.getElementById("scoreBarWrap");
+  if (currentTab === "play") {
+    sbWrap.style.display = "block";
+    const sc = aiBoard.scoreChinese();
+    const diff = Math.max(-20, Math.min(20, sc.bTotal - sc.wTotal));
+    document.getElementById("scoreBarFill").style.width = `${Math.round(((diff + 20) / 40) * 100)}%`;
+  } else {
+    sbWrap.style.display = "none";
+  }
+
+  if (currentTab === "glossary") renderGlossary();
+  else { drawBoard(); renderRightPanel(); }
+}
+
+renderAll();
+</script>
+</body>
+</html>
